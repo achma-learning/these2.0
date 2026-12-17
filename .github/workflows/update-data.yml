@@ -20,7 +20,7 @@ name: Update data
 
 on:
   schedule:
-    - cron: "17 4 * * *" # every day, 04:17 UTC (05:17 in Morocco); off the hour, GitHub delays :00 jobs
+    - cron: "17 7 * * *" # every day, 07:17 UTC: 3 h after achma-learning/theses-maroc (04:17), which classifies new theses first; off the hour, GitHub delays :00 jobs
   workflow_dispatch:
     inputs:
       redraw_charts:
@@ -50,6 +50,18 @@ jobs:
           cache-dependency-path: vercel-page/scripts/requirements.txt
 
       - run: pip install -r vercel-page/scripts/requirements.txt
+
+      # New theses are classified every day in achma-learning/theses-maroc (archive/specialites/classer_nouvelles.py:
+      # cover page + vote). Take its file, so a new thesis gets the same specialty here; keep our copy if it fails.
+      - name: Latest FMPM classification from achma-learning/theses-maroc
+        run: |
+          url=https://raw.githubusercontent.com/achma-learning/theses-maroc/main/archive/fmpm/theses-fmpm-specialites.csv
+          if curl -fsSL --retry 3 -o "$RUNNER_TEMP/spe.csv" "$url" && head -1 "$RUNNER_TEMP/spe.csv" | grep -q "Spécialité FMPM" \
+             && [ "$(wc -l < "$RUNNER_TEMP/spe.csv")" -ge "$(wc -l < vercel-page/json/theses-fmpm-specialites.csv)" ]; then
+            cp "$RUNNER_TEMP/spe.csv" vercel-page/json/theses-fmpm-specialites.csv
+          else
+            echo "::warning::classification not downloaded (or shorter than ours): keeping the copy in the repo"
+          fi
 
       - name: Check the sources, rebuild the data if they changed
         id: data
