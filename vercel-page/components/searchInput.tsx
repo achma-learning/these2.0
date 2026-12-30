@@ -32,19 +32,19 @@ const SearchInput = ({ showOptions }: Props) => {
 
   // for focusing the input with ctrl + f
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const prevSearchRef = useRef<string>(searchParams.get("search") || "");
 
   const handleSearchParams = useCallback(
     (debouncedValue: string) => {
-      let params = new URLSearchParams(searchParams);
-
-      // test if this is correct
-      if (debouncedValue != searchQuery) {
-        params.set("page", "1");
+      if (debouncedValue === prevSearchRef.current) {
+        return;
       }
+      prevSearchRef.current = debouncedValue;
+      const params = new URLSearchParams(searchParams);
+      params.set("page", "1");
 
       if (debouncedValue.length > 0) {
         params.set("search", debouncedValue);
-        // todo find a way to fix the issue that when user is in another page and searches he appears in firstPage
       } else {
         params.delete("search");
       }

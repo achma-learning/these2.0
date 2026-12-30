@@ -11,8 +11,8 @@ stats.json describes every chart (title, alt text, table of numbers) plus the sp
 group map, so the pages render the dashboard generically: add a chart here, it shows up there.
 
 Usage:
-  python scripts/build_charts.py                                   # json/file.json -> public/stats/
-  python scripts/build_charts.py --json ../github-page/data/theses.json --out ../github-page/stats
+  python pipeline/scripts/build_charts.py                                   # these2/data/theses.json -> these2/stats/
+  python pipeline/scripts/build_charts.py --json these2/data/theses.json --out these2/stats
 """
 from __future__ import annotations
 
@@ -71,11 +71,11 @@ def norm(s: str) -> str:
 
 
 def prof_key(name: str) -> str:
-    # keep in sync with update_theses.prof_key
-    n = strip_accents(name or "").upper()
-    n = re.sub(r"^\s*(PR|PROFESSEUR|DR)\.?\s+", "", n)
-    n = re.sub(r"\.\s*", ". ", n)
-    return re.sub(r"\s+", " ", n).strip()
+    # keep in sync with specialites.prof_key
+    n = re.sub(r"\.\s*", ". ", strip_accents(name or "").upper())
+    while re.match(r"^\s*(?:PROFESSEURE?|PROF|PR|DOCTEUR|DR|MME|MLLE|MR)(?:\.\s+|\s+)", n):
+        n = re.sub(r"^\s*(?:PROFESSEURE?|PROF|PR|DOCTEUR|DR|MME|MLLE|MR)(?:\.\s+|\s+)", "", n)
+    return re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", n)).strip()
 
 
 def specialty(t: dict) -> str:
@@ -391,9 +391,10 @@ def _heatmap(th, specs, years, grid):
 
 def main():
     here = Path(__file__).resolve().parent.parent
+    is_vercel = (here / "json").is_dir()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--json", default=str(here / "json/file.json"))
-    ap.add_argument("--out", default=str(here / "public/stats"))
+    ap.add_argument("--json", default=str((here / "json/file.json") if is_vercel else (here.parent / "these2/data/theses.json")))
+    ap.add_argument("--out", default=str((here / "public/stats") if is_vercel else (here.parent / "these2/stats")))
     args = ap.parse_args()
     build(Path(args.json), Path(args.out))
 

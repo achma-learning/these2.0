@@ -38,9 +38,18 @@ const These = ({ these }: Props) => {
                 {these.title}
               </h1>
               <p className="truncate font-bold text-[12px] md:text-base text-blue-600">
-                {these?.category?.length === 0 || !these?.category
-                  ? "Not Available"
-                  : these?.category?.[these?.category?.length - 1]}
+                {these?.category?.length
+                  ? these.category[these.category.length - 1]
+                  : these.specialite && these.specialite !== "Non classée"
+                  ? `${these.specialite}${
+                      these.specialiteSource === "probable" ||
+                      these.specialiteSource === "à vérifier" ||
+                      these.specialiteSource === "rapporteur" ||
+                      these.specialiteSource === "titre"
+                        ? " ?"
+                        : ""
+                    }`
+                  : "Not Available"}
               </p>
               <p className="truncate font-medium text-[11px] md:text-sm  text-gray-400">
                 Dr. {formatTitle(these.author) || "Not Available"}

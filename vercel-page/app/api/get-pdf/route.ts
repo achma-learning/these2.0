@@ -1,49 +1,60 @@
 import axios, { AxiosError } from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
-export const GET = async (req: NextRequest, res: NextResponse) => {
-  const url = req.url;
-  const parsedUrl = new URL(url);
-  const pdf = parsedUrl.searchParams.get("url") || "";
+const ALLOWED_HOST = "wd.fmpm.uca.ma";
+const ALLOWED_PREFIX = "/biblio/theses/";
 
-  if (pdf === "") {
-    console.error("PDF URL not found");
-    return NextResponse.json({ message: "PDF URL not found"},{
-      status:409
-    });
+export const GET = async (req: NextRequest) => {
+  const parsedUrl = new URL(req.url);
+  const rawPdf = (parsedUrl.searchParams.get("url") || "").trim();
+
+  if (!rawPdf) {
+    return NextResponse.json({ message: "PDF URL not found" }, { status: 400 });
   }
-  
-  const filename = pdf?.slice(pdf?.lastIndexOf("/") + 1) || "these.pdf";
-  
+
+  let target: URL;
   try {
-    // Make a GET request to the server serving the PDF
-    
-    const response = await axios.get(pdf, {
-      responseType: "arraybuffer", // Set responseType to 'arraybuffer' to receive binary data
+    target = new URL(rawPdf);
+  } catch {
+    return NextResponse.json({ message: "Invalid PDF URL" }, { status: 400 });
+  }
+
+  if (
+    (target.protocol !== "https:" && target.protocol !== "http:") ||
+    target.hostname !== ALLOWED_HOST ||
+    !target.pathname.startsWith(ALLOWED_PREFIX) ||
+    !/\.pdf$/i.test(target.pathname)
+  ) {
+    return NextResponse.json({ message: "URL not allowed" }, { status: 403 });
+  }
+
+  target.protocol = "https:";
+  const rawName = target.pathname.slice(target.pathname.lastIndexOf("/") + 1) || "these.pdf";
+  const filename = rawName.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+  try {
+    const response = await axios.get(target.toString(), {
+      responseType: "arraybuffer",
+      timeout: 30000,
     });
 
-    const pdfData = response.data;
-    // Send the PDF data as response
-    return new Response(pdfData, {
+    return new Response(response.data, {
       headers: {
         "content-type": "application/pdf",
         "Content-Disposition": `inline; filename="${filename}"`,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (axios.isAxiosError(error)) {
-      // Error is an AxiosError
       const axiosError: AxiosError = error;
-      console.error("Error fetching PDF:", axiosError);
-      return NextResponse.json({
-        message: "pdf not found in server",
-      },{
-        status:404
-      });
-    } else {
-      // Error is not an AxiosError
-      console.error("Error fetching PDF:", error);
-      return NextResponse.json({ message: error.message },{status:500});
+      console.error("Error fetching PDF:", axiosError.message);
+      return NextResponse.json(
+        { message: "pdf not found in server" },
+        { status: axiosError.response?.status === 404 ? 404 : 502 }
+      );
     }
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching PDF:", message);
+    return NextResponse.json({ message }, { status: 500 });
   }
 };

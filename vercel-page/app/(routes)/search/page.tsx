@@ -3,7 +3,6 @@ import QueryListing from "@/components/query-listing";
 import QueryPagination from "@/components/query-pagination";
 import SearchInput from "@/components/searchInput";
 import { getSearchParams } from "@/lib/utils";
-import { writeFileSync } from "fs";
 import { Metadata } from "next";
 import Link from "next/link";
 
