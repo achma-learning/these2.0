@@ -1,7 +1,7 @@
 {
  "checkedAt": "2026-12-28T17:52+00:00",
- "dataChangedAt": "2026-12-17T14:24+00:00",
- "changed": false,
+ "dataChangedAt": "2026-12-30T20:28+00:00",
+ "changed": true,
  "theses": 4018,
  "officialSource": "site",
  "officialPerYear": {
@@ -28,12 +28,9 @@
   "2026": 117
  },
  "specialiteSources": {
-  "confirmée": 3537,
-  "probable": 470,
+  "confirmée": 3538,
+  "probable": 474,
   "à vérifier": 3,
-  "titre": 2,
-  "none": 3,
-  "catalogue": 2,
-  "rapporteur": 1
+  "none": 3
  }
 }

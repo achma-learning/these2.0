@@ -49,29 +49,56 @@ const TheseCard = ({ these }: Props) => {
               : "Not Available"}
           </p>
 
+          {these.specialite && these.specialite !== "Non classée" && (
+            <>
+              <p className="text-gray-400 font-semibold">Spécialité FMPM</p>
+              <p className="font-medium">
+                <Link
+                  href={`/search?spe=${encodeURIComponent(these.specialite)}`}
+                  className="text-blue-600 font-bold hover:underline"
+                >
+                  {these.specialite}
+                </Link>
+                {these.specialiteSource ? (
+                  <span className="ml-2 text-xs text-gray-500">
+                    ({these.specialiteSource})
+                  </span>
+                ) : null}
+              </p>
+            </>
+          )}
+
           <p className="text-gray-400 font-semibold">President</p>
-          <Link
-            href={`/search?search=${getProfName(these.president)}`}
-            className="text-blue-600 font-bold hover:underline"
-          >
-            {these.president}
-          </Link>
+          {these.president ? (
+            <Link
+              href={`/search?search=${encodeURIComponent(getProfName(these.president))}`}
+              className="text-blue-600 font-bold hover:underline"
+            >
+              {these.president}
+            </Link>
+          ) : (
+            <p className="font-medium">Not Available</p>
+          )}
 
           <p className="text-gray-400 font-semibold">Rapporteur</p>
-          <Link
-            href={`/search?search=${getProfName(these.rapporteur)}`}
-            className="text-blue-600 font-bold hover:underline"
-          >
-            {these.rapporteur}
-          </Link>
+          {these.rapporteur ? (
+            <Link
+              href={`/search?search=${encodeURIComponent(getProfName(these.rapporteur))}`}
+              className="text-blue-600 font-bold hover:underline"
+            >
+              {these.rapporteur}
+            </Link>
+          ) : (
+            <p className="font-medium">Not Available</p>
+          )}
 
           <p className="text-gray-400 font-semibold">Jury</p>
           <p className="font-medium">
-            {these.jury
+            {these.jury && these.jury.length > 0
               ? these.jury.map((prof, index) => (
                   <Fragment key={index}>
                     <Link
-                      href={`/search?search=${getProfName(prof)}`}
+                      href={`/search?search=${encodeURIComponent(getProfName(prof))}`}
                       className="text-blue-600 font-bold hover:underline"
                     >
                       {prof}

@@ -11,7 +11,6 @@ const Navbar = (props: Props) => {
   const pathname = usePathname();
   return (
     <>
-      <div className="hidden"> i love you rania 💓</div>
       <div className="h-14 bg-zinc-950 border-b-gray-400 border-b-2 px-8 flex items-center dark:bg-black select-none">
         <div className="flex items-center justify-between w-full">
           <Logo text="These2.0" />

@@ -32,8 +32,8 @@ export const STATUS_OPACITY: Record<string, number> = { "confirmée": 1, "probab
 
 // specialiteSource (scripts/specialites.py) → the 3 statuses shown on the charts.
 export const statusOf = (src?: string): Status =>
-  src === "confirmée" || src === "vérifiée" ? "confirmée"
-    : src === "probable" || src === "catalogue" ? "probable"
+  src === "confirmée" || src === "vérifiée" || src === "catalogue" ? "confirmée"
+    : src === "probable" || src === "rapporteur" ? "probable"
       : src ? "à vérifier" : "";
 
 export const norm = (s: string) =>

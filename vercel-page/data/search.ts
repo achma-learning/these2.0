@@ -8,62 +8,30 @@ function normalizeString(str: string) {
     .replace(/[^a-zA-Z0-9\s]/g, "");
 }
 
-// base search
+// base search (multi-word AND across title, author, year, tags, category, official specialty, and jury)
 export const baseSearch = async (data: These[], query: string) => {
-  // normalized query search
-  const normalizedQuery = normalizeString(query.toLowerCase());
+  const tokens = normalizeString(query.toLowerCase())
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return data;
 
   return data.filter((item) => {
-    const normalizedTitle = item.title
-      ? normalizeString(item.title.toLowerCase())
-      : "";
-    const normalizedAuthor = item.author
-      ? normalizeString(item.author.toLowerCase())
-      : "";
-
-    const normalizedTags = item.tags
-      ? item.tags.map((tag) => normalizeString(tag.toLowerCase()))
-      : [];
-
-    const normalizedCategory = item.category
-      ? item.category.map((categ) => normalizeString(categ.toLowerCase()))
-      : [];
-
-    //   const normalizedCote = item.cote ? normalizeString(item.cote.toLowerCase()) : "";
-    const normalizedProfs = item.profs
-      ? item.profs.map((prof) => normalizeString(prof.toLowerCase()))
-      : [];
-
-    const titleMatch = normalizedTitle.includes(normalizedQuery);
-    const authorMatch = normalizedAuthor.includes(normalizedQuery);
-
-    // const tagsMatch = normalizedTags.includes(normalizedQuery);
-    const tagsMatch = normalizedTags.some((tag) =>
-      tag.includes(normalizedQuery)
+    const haystack = normalizeString(
+      [
+        item.title || "",
+        item.author || "",
+        item.year?.toString() || "",
+        item.specialite || "",
+        ...(item.tags || []),
+        ...(item.category || []),
+        ...(item.profs || []),
+        item.president || "",
+        item.rapporteur || "",
+      ]
+        .join(" ")
+        .toLowerCase()
     );
-
-    // const categoryMatch = normalizedCategory.includes(normalizedQuery);
-    const categoryMatch = normalizedCategory.some((categ) =>
-      categ.includes(normalizedQuery)
-    );
-
-
-    const profMatch = normalizedProfs.some((prof) =>
-      prof.includes(normalizedQuery)
-    );
-
-    // Check if the year matches
-    const yearMatch = item.year.toString().includes(query);
-
-    // Return items that match any of the criteria
-    return (
-      titleMatch ||
-      authorMatch ||
-      yearMatch ||
-      tagsMatch ||
-      categoryMatch ||
-      profMatch
-    );
+    return tokens.every((tok) => haystack.includes(tok));
   });
 };
 

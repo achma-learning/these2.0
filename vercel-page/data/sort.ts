@@ -64,10 +64,15 @@ export const sortData = async (dataToBeSorted:These[], sortBy:sort) => {
     for (const [property, order] of Object.entries(sortParams)) {
       const valueA = a[property as keyof These];
       const valueB = b[property as keyof These];
-      // Handle cases where values might be missing or undefined
-      if (valueA === undefined || valueB === undefined) {
-        // Fallback to default comparison
-        return 0;
+      // Handle cases where values might be missing or undefined deterministically
+      if (valueA === undefined && valueB === undefined) {
+        continue;
+      }
+      if (valueA === undefined) {
+        return 1;
+      }
+      if (valueB === undefined) {
+        return -1;
       }
 
       // Perform sorting based on property and order
